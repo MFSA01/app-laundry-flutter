@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../theme/app_theme.dart';
+import 'status_badge.dart';
 
 class TransactionCard extends StatelessWidget {
   final String invoice;
@@ -15,22 +16,6 @@ class TransactionCard extends StatelessWidget {
     required this.estimasi,
     required this.status,
   });
-
-  Color get statusColor {
-    switch (status) {
-      case 'Dicuci':
-        return Colors.blue;
-
-      case 'Disetrika':
-        return Colors.deepPurple;
-
-      case 'Siap Diambil':
-        return Colors.green;
-
-      default:
-        return Colors.orange;
-    }
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -74,21 +59,7 @@ class TransactionCard extends StatelessWidget {
             ),
           ),
 
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
-            decoration: BoxDecoration(
-              color: statusColor.withAlpha(25),
-              borderRadius: BorderRadius.circular(8),
-            ),
-            child: Text(
-              status,
-              style: TextStyle(
-                color: statusColor,
-                fontSize: 11,
-                fontWeight: FontWeight.bold,
-              ),
-            ),
-          ),
+          StatusBadge(status: status),
         ],
       ),
     );
