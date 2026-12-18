@@ -14,7 +14,9 @@ void main() {
 
   testWidgets('StatusBadge menampilkan teks status', (tester) async {
     await tester.pumpWidget(
-      const MaterialApp(home: Scaffold(body: StatusBadge(status: 'Disetrika'))),
+      const MaterialApp(
+        home: Scaffold(body: StatusBadge(status: 'Disetrika')),
+      ),
     );
 
     expect(find.text('Disetrika'), findsOneWidget);

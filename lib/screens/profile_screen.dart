@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 
+import '../providers/transaction_provider.dart';
 import '../theme/app_theme.dart';
+import 'edit_profile_screen.dart';
 import 'login_screen_class.dart';
 
 class ProfileScreen extends StatefulWidget {
@@ -11,14 +14,48 @@ class ProfileScreen extends StatefulWidget {
 }
 
 class _ProfileScreenState extends State<ProfileScreen> {
-  static const _name = 'Siti Amelia';
-  static const _role = 'Staff / Kasir';
-  static const _email = 'siti@smartlaundry.id';
-  static const _whatsapp = '0812 3456 7890';
-  static const _branch = 'SmartLaundry Pusat';
+  String _name = 'Siti Amelia';
+  final String _role = 'Staff / Kasir';
+  String _email = 'siti@smartlaundry.id';
+  String _whatsapp = '081234567890';
+  String _branch = 'SmartLaundry Pusat';
   static const _red = Color(0xFFDA1E28);
 
   bool _notificationsOn = true;
+
+  Future<void> _editProfil() async {
+    final hasil = await Navigator.push<ProfileData>(
+      context,
+      MaterialPageRoute(
+        builder: (context) => EditProfileScreen(
+          profil: ProfileData(
+            nama: _name,
+            email: _email,
+            telepon: _whatsapp,
+            namaLaundry: _branch,
+          ),
+        ),
+      ),
+    );
+
+    if (!mounted || hasil == null) return;
+
+    setState(() {
+      _name = hasil.nama;
+      _email = hasil.email;
+      _whatsapp = hasil.telepon;
+      _branch = hasil.namaLaundry;
+    });
+
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        const SnackBar(
+          content: Text('Profil berhasil diperbarui.'),
+          behavior: SnackBarBehavior.floating,
+        ),
+      );
+  }
 
   Future<void> _confirmLogout() async {
     final shouldLogout = await showDialog<bool>(
@@ -43,6 +80,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
     );
 
     if (shouldLogout != true || !mounted) return;
+
+    context.read<TransactionProvider>().reset();
 
     Navigator.of(context).pushAndRemoveUntil(
       MaterialPageRoute<void>(builder: (_) => const LoginScreen()),
@@ -71,7 +110,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              const _ProfileHeader(),
+              _ProfileHeader(nama: _name, role: _role, email: _email),
               const SizedBox(height: 16),
               _Card(
                 child: Column(
@@ -86,26 +125,26 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       ),
                     ),
                     const SizedBox(height: 14),
-                    const _InfoRow(
+                    _InfoRow(
                       icon: Icons.person_outline,
                       label: 'Nama Lengkap',
                       value: _name,
                     ),
                     const SizedBox(height: 12),
-                    const _InfoRow(
+                    _InfoRow(
                       icon: Icons.chat_bubble_outline,
                       label: 'Nomor WhatsApp',
                       value: _whatsapp,
                     ),
                     const SizedBox(height: 12),
-                    const _InfoRow(
+                    _InfoRow(
                       icon: Icons.storefront_outlined,
                       label: 'Cabang',
                       value: _branch,
                     ),
                     const SizedBox(height: 16),
                     OutlinedButton.icon(
-                      onPressed: () => _showUnavailable('Edit Profil'),
+                      onPressed: _editProfil,
                       icon: const Icon(Icons.edit_outlined, size: 18),
                       label: const Text(
                         'Edit Profil',
@@ -181,7 +220,15 @@ class _ProfileScreenState extends State<ProfileScreen> {
 }
 
 class _ProfileHeader extends StatelessWidget {
-  const _ProfileHeader();
+  final String nama;
+  final String role;
+  final String email;
+
+  const _ProfileHeader({
+    required this.nama,
+    required this.role,
+    required this.email,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -192,10 +239,7 @@ class _ProfileHeader extends StatelessWidget {
         gradient: LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
-          colors: [
-            AppTheme.primary,
-            const Color(0xFF093A9F),
-          ],
+          colors: [AppTheme.primary, const Color(0xFF093A9F)],
         ),
       ),
       child: Column(
@@ -228,8 +272,8 @@ class _ProfileHeader extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 12),
-          const Text(
-            _ProfileScreenState._name,
+          Text(
+            nama,
             textAlign: TextAlign.center,
             style: TextStyle(
               color: Colors.white,
@@ -244,9 +288,9 @@ class _ProfileHeader extends StatelessWidget {
               color: Colors.white.withValues(alpha: 0.22),
               borderRadius: BorderRadius.circular(20),
             ),
-            child: const Text(
-              _ProfileScreenState._role,
-              style: TextStyle(
+            child: Text(
+              role,
+              style: const TextStyle(
                 color: Colors.white,
                 fontSize: 12,
                 fontWeight: FontWeight.w600,
@@ -265,7 +309,7 @@ class _ProfileHeader extends StatelessWidget {
               const SizedBox(width: 6),
               Flexible(
                 child: Text(
-                  _ProfileScreenState._email,
+                  email,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
                     color: Colors.white.withValues(alpha: 0.85),
@@ -329,10 +373,7 @@ class _InfoRow extends StatelessWidget {
         Expanded(
           child: Text(
             label,
-            style: const TextStyle(
-              color: Color(0xFF6B7793),
-              fontSize: 14,
-            ),
+            style: const TextStyle(color: Color(0xFF6B7793), fontSize: 14),
           ),
         ),
         const SizedBox(width: 12),

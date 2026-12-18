@@ -29,6 +29,12 @@ class StatusBadge extends StatelessWidget {
         return Colors.green;
       case 'Selesai':
         return Colors.grey;
+      case 'Lunas':
+        return Colors.green;
+      case 'DP':
+        return Colors.orange;
+      case 'Belum Bayar':
+        return Colors.red;
       default:
         return Colors.orange;
     }

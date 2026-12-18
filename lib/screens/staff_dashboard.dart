@@ -5,7 +5,10 @@ import '../widgets/summary_card.dart';
 import '../widgets/transaction_card.dart';
 
 class StaffDashboard extends StatelessWidget {
-  const StaffDashboard({super.key});
+  final VoidCallback onTransaksiBaru;
+
+  const StaffDashboard({super.key, required this.onTransaksiBaru});
+
   static const List<Map<String, String>> transaksi = [
     {
       'invoice': 'INV-001247',
@@ -98,7 +101,6 @@ class StaffDashboard extends StatelessWidget {
                 ),
 
                 const SizedBox(height: 12),
-
                 const TransactionCard(
                   invoice: 'INV-001240',
                   pelanggan: 'Siti Amelia',
@@ -111,13 +113,7 @@ class StaffDashboard extends StatelessWidget {
                 SizedBox(
                   width: double.infinity,
                   child: ElevatedButton.icon(
-                    onPressed: () {
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(
-                          content: Text('Fitur transaksi akan dikembangkan'),
-                        ),
-                      );
-                    },
+                    onPressed: onTransaksiBaru,
                     icon: const Icon(Icons.add),
                     label: const Text('Transaksi Baru'),
                   ),

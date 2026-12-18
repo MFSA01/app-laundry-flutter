@@ -1,59 +1,70 @@
-import 'package:flutter/material.dart';
-
-/// Satu jenis layanan laundry beserta tarifnya.
 class Layanan {
+  final String id;
   final String nama;
-  final int harga;
   final String satuan;
-  final IconData icon;
+  final int hargaReguler;
+  final int hargaExpress;
 
   const Layanan({
+    required this.id,
     required this.nama,
-    required this.harga,
     required this.satuan,
-    required this.icon,
+    required this.hargaReguler,
+    required this.hargaExpress,
   });
 
-  /// Contoh: 8000 -> "Rp8.000 / kg".
-  String get hargaLabel => '${_formatRupiah(harga)} / $satuan';
+  int getHarga(String durasi) {
+    return durasi == 'Express' ? hargaExpress : hargaReguler;
+  }
 
-  static String _formatRupiah(int value) {
-    final digits = value.toString();
-    final buffer = StringBuffer();
-    for (var i = 0; i < digits.length; i++) {
-      if (i > 0 && (digits.length - i) % 3 == 0) {
-        buffer.write('.');
-      }
-      buffer.write(digits[i]);
-    }
-    return 'Rp$buffer';
+  factory Layanan.fromJson(Map<String, dynamic> json) {
+    return Layanan(
+      id: json['id'].toString(),
+      nama: json['nama'] as String,
+      satuan: json['satuan'] as String,
+      hargaReguler: int.parse(json['harga_reguler'].toString()),
+      hargaExpress: int.parse(json['harga_express'].toString()),
+    );
+  }
+
+  Map<String, dynamic> toJson() {
+    return {
+      'id': id,
+      'nama': nama,
+      'satuan': satuan,
+      'harga_reguler': hargaReguler,
+      'harga_express': hargaExpress,
+    };
   }
 }
 
-/// Koleksi layanan yang ditampilkan pada daftar layanan.
 const List<Layanan> daftarLayanan = [
   Layanan(
+    id: 'L001',
     nama: 'Cuci Setrika',
-    harga: 8000,
     satuan: 'kg',
-    icon: Icons.iron,
+    hargaReguler: 8000,
+    hargaExpress: 12000,
   ),
   Layanan(
+    id: 'L002',
     nama: 'Cuci Kering',
-    harga: 6000,
     satuan: 'kg',
-    icon: Icons.checkroom,
+    hargaReguler: 6000,
+    hargaExpress: 9000,
   ),
   Layanan(
+    id: 'L003',
     nama: 'Setrika Saja',
-    harga: 5000,
     satuan: 'kg',
-    icon: Icons.checkroom,
+    hargaReguler: 5000,
+    hargaExpress: 8000,
   ),
   Layanan(
+    id: 'L004',
     nama: 'Bedcover',
-    harga: 25000,
     satuan: 'pcs',
-    icon: Icons.bed,
+    hargaReguler: 25000,
+    hargaExpress: 35000,
   ),
 ];

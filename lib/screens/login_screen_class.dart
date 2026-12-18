@@ -61,6 +61,7 @@ class _LoginScreenState extends State<LoginScreen> {
     if (account != null && account.password == password) {
       Navigator.of(context).push(
         MaterialPageRoute<void>(
+          settings: const RouteSettings(name: '/dashboard'),
           builder: (_) => DashboardScreen(role: account.role),
         ),
       );

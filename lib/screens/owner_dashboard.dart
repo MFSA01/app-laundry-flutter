@@ -4,7 +4,9 @@ import '../widgets/dashboard_header.dart';
 import '../widgets/summary_card.dart';
 
 class OwnerDashboard extends StatelessWidget {
-  const OwnerDashboard({super.key});
+  final VoidCallback onTransaksiBaru;
+
+  const OwnerDashboard({super.key, required this.onTransaksiBaru});
   @override
   Widget build(BuildContext context) {
     return Column(
@@ -138,13 +140,8 @@ class OwnerDashboard extends StatelessWidget {
                 SizedBox(
                   width: double.infinity,
                   child: ElevatedButton.icon(
-                    onPressed: () {
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(
-                          content: Text('Fitur transaksi akan dikembangkan'),
-                        ),
-                      );
-                    },
+                    onPressed: onTransaksiBaru,
+
                     icon: const Icon(Icons.add),
                     label: const Text('Transaksi Baru'),
                   ),

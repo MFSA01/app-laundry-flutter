@@ -11,11 +11,7 @@ Future<void> _pumpApp(WidgetTester tester, Widget home) async {
   await tester.pumpAndSettle();
 }
 
-Future<void> _login(
-  WidgetTester tester,
-  String email,
-  String password,
-) async {
+Future<void> _login(WidgetTester tester, String email, String password) async {
   await tester.enterText(find.byType(TextFormField).first, email);
   await tester.enterText(find.byType(TextFormField).last, password);
   await tester.tap(find.widgetWithText(FilledButton, 'Masuk'));

@@ -1,10 +1,23 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 
+import 'providers/customer_provider.dart';
+import 'providers/service_provider.dart';
+import 'providers/transaction_provider.dart';
 import 'theme/app_theme.dart';
 import 'screens/welcome_screen.dart';
 
 void main() {
-  runApp(const SmartLaundryApp());
+  runApp(
+    MultiProvider(
+      providers: [
+        ChangeNotifierProvider(create: (_) => TransactionProvider()),
+        ChangeNotifierProvider(create: (_) => CustomerProvider()),
+        ChangeNotifierProvider(create: (_) => ServiceProvider()),
+      ],
+      child: const SmartLaundryApp(),
+    ),
+  );
 }
 
 class SmartLaundryApp extends StatelessWidget {

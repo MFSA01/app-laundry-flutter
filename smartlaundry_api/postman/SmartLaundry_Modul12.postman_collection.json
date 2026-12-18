@@ -1,0 +1,936 @@
+{
+  "info": {
+    "_postman_id": "a2f4d6e8-1b3c-4d5e-8f90-1234567890ab",
+    "name": "SmartLaundry Modul 12",
+    "description": "Koleksi pengujian REST API SmartLaundry (pelanggan, layanan, transaksi, pembayaran) menggunakan MySQL dan PDO.\n\nJalankan folder secara berurutan (Collection Runner) agar variable pelanggan_id, layanan_id, dan transaksi_id terisi otomatis.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://localhost:8000"
+    },
+    {
+      "key": "pelanggan_id",
+      "value": "P001"
+    },
+    {
+      "key": "pelanggan_nomor",
+      "value": "081455556666"
+    },
+    {
+      "key": "layanan_id",
+      "value": "L001"
+    },
+    {
+      "key": "transaksi_id",
+      "value": "1"
+    },
+    {
+      "key": "transaksi_invoice",
+      "value": "INV-000001"
+    },
+    {
+      "key": "transaksi_request_id",
+      "value": "postman-demo-001"
+    }
+  ],
+  "item": [
+    {
+      "name": "Pelanggan",
+      "item": [
+        {
+          "name": "1. GET Daftar Pelanggan",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "var json = pm.response.json();",
+                  "pm.test('Response sukses dan data berupa array', function () {",
+                  "  pm.expect(json.success).to.eql(true);",
+                  "  pm.expect(json.data).to.be.an('array');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/pelanggan.php",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "pelanggan.php"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "2. GET Detail Pelanggan",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "var json = pm.response.json();",
+                  "pm.test('Detail pelanggan sesuai', function () {",
+                  "  pm.expect(json.success).to.eql(true);",
+                  "  pm.expect(json.data.id).to.eql(pm.collectionVariables.get('pelanggan_id'));",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/pelanggan.php?id={{pelanggan_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "pelanggan.php"
+              ],
+              "query": [
+                {
+                  "key": "id",
+                  "value": "{{pelanggan_id}}"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "3. POST Tambah Pelanggan",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "var suffix = String(Date.now()).slice(-8);",
+                  "pm.collectionVariables.set('pelanggan_nomor', '0814' + suffix);"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 201', function () {",
+                  "  pm.response.to.have.status(201);",
+                  "});",
+                  "var json = pm.response.json();",
+                  "pm.test('Pelanggan berhasil dibuat', function () {",
+                  "  pm.expect(json.success).to.eql(true);",
+                  "  pm.expect(json.data.id).to.be.a('string').and.not.empty;",
+                  "  pm.expect(json.data.nama).to.eql('Andi Pratama');",
+                  "});",
+                  "pm.collectionVariables.set('pelanggan_id', json.data.id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nama\": \"Andi Pratama\",\n  \"nomor_whatsapp\": \"{{pelanggan_nomor}}\",\n  \"alamat\": \"Jl. Kenanga No. 15\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/pelanggan.php",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "pelanggan.php"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "4. PUT Edit Pelanggan",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "var json = pm.response.json();",
+                  "pm.test('Pelanggan berhasil diperbarui', function () {",
+                  "  pm.expect(json.data.nama).to.eql('Andi Pratama Update');",
+                  "  pm.expect(json.data.alamat).to.eql('Jl. Kenanga No. 16');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nama\": \"Andi Pratama Update\",\n  \"nomor_whatsapp\": \"{{pelanggan_nomor}}\",\n  \"alamat\": \"Jl. Kenanga No. 16\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/pelanggan.php?id={{pelanggan_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "pelanggan.php"
+              ],
+              "query": [
+                {
+                  "key": "id",
+                  "value": "{{pelanggan_id}}"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "5. DELETE Hapus Pelanggan",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "var json = pm.response.json();",
+                  "pm.test('Pelanggan berhasil dihapus', function () {",
+                  "  pm.expect(json.success).to.eql(true);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/pelanggan.php?id={{pelanggan_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "pelanggan.php"
+              ],
+              "query": [
+                {
+                  "key": "id",
+                  "value": "{{pelanggan_id}}"
+                }
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Layanan",
+      "item": [
+        {
+          "name": "1. GET Daftar Layanan Aktif",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "var json = pm.response.json();",
+                  "pm.test('Data layanan berupa array', function () {",
+                  "  pm.expect(json.success).to.eql(true);",
+                  "  pm.expect(json.data).to.be.an('array');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/layanan.php",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "layanan.php"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "2. POST Tambah Layanan",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 201', function () {",
+                  "  pm.response.to.have.status(201);",
+                  "});",
+                  "var json = pm.response.json();",
+                  "pm.test('ID layanan baru tersedia', function () {",
+                  "  pm.expect(json.success).to.eql(true);",
+                  "  pm.expect(json.data.id).to.be.a('string').and.not.empty;",
+                  "});",
+                  "pm.collectionVariables.set('layanan_id', json.data.id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nama\": \"Layanan Postman\",\n  \"satuan\": \"kg\",\n  \"harga_reguler\": 7000,\n  \"harga_express\": 10000\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/layanan.php",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "layanan.php"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "3. PUT Edit Layanan",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "var json = pm.response.json();",
+                  "pm.test('ID layanan yang diubah benar', function () {",
+                  "  pm.expect(json.success).to.eql(true);",
+                  "  pm.expect(json.data.id).to.eql(pm.collectionVariables.get('layanan_id'));",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nama\": \"Layanan Postman Update\",\n  \"satuan\": \"pcs\",\n  \"harga_reguler\": 9000,\n  \"harga_express\": 14000\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/layanan.php?id={{layanan_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "layanan.php"
+              ],
+              "query": [
+                {
+                  "key": "id",
+                  "value": "{{layanan_id}}"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "4. DELETE Nonaktifkan Layanan",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "var json = pm.response.json();",
+                  "pm.test('Layanan berhasil dinonaktifkan', function () {",
+                  "  pm.expect(json.success).to.eql(true);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/layanan.php?id={{layanan_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "layanan.php"
+              ],
+              "query": [
+                {
+                  "key": "id",
+                  "value": "{{layanan_id}}"
+                }
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Transaksi",
+      "item": [
+        {
+          "name": "1. POST Simpan Transaksi DP",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set('transaksi_request_id', pm.variables.replaceIn('{{$guid}}'));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 201', function () {",
+                  "  pm.response.to.have.status(201);",
+                  "});",
+                  "var json = pm.response.json();",
+                  "pm.test('Perhitungan transaksi dihitung server', function () {",
+                  "  pm.expect(json.success).to.eql(true);",
+                  "  pm.expect(json.data.subtotal).to.eql(43000);",
+                  "  pm.expect(json.data.diskon).to.eql(3000);",
+                  "  pm.expect(json.data.total).to.eql(40000);",
+                  "  pm.expect(json.data.dibayar).to.eql(20000);",
+                  "  pm.expect(json.data.sisa).to.eql(20000);",
+                  "  pm.expect(json.data.status_pembayaran).to.eql('DP');",
+                  "});",
+                  "pm.collectionVariables.set('transaksi_id', String(json.data.id));",
+                  "pm.collectionVariables.set('transaksi_invoice', json.data.invoice);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"request_id\": \"{{transaksi_request_id}}\",\n  \"pelanggan_id\": \"P001\",\n  \"estimasi_selesai\": \"2030-01-01 17:00:00\",\n  \"catatan\": \"Pisahkan pakaian putih\",\n  \"diskon\": 3000,\n  \"items\": [\n    {\n      \"layanan_id\": \"L001\",\n      \"durasi\": \"Reguler\",\n      \"jumlah\": 3.5,\n      \"harga\": 8000,\n      \"catatan\": \"Pakaian putih\"\n    },\n    {\n      \"layanan_id\": \"L003\",\n      \"durasi\": \"Reguler\",\n      \"jumlah\": 3,\n      \"harga\": 5000,\n      \"catatan\": null\n    }\n  ],\n  \"pembayaran\": {\n    \"jenis\": \"DP\",\n    \"metode\": \"Tunai\",\n    \"nominal\": 20000\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/transaksi.php",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "transaksi.php"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "2. POST Request ID Duplikat (409)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 409', function () {",
+                  "  pm.response.to.have.status(409);",
+                  "});",
+                  "var json = pm.response.json();",
+                  "pm.test('Request duplikat ditolak', function () {",
+                  "  pm.expect(json.success).to.eql(false);",
+                  "  pm.expect(json.message).to.eql('Request transaksi sudah pernah diproses');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"request_id\": \"{{transaksi_request_id}}\",\n  \"pelanggan_id\": \"P001\",\n  \"estimasi_selesai\": \"2030-01-01 17:00:00\",\n  \"catatan\": \"Pisahkan pakaian putih\",\n  \"diskon\": 3000,\n  \"items\": [\n    {\n      \"layanan_id\": \"L001\",\n      \"durasi\": \"Reguler\",\n      \"jumlah\": 3.5,\n      \"harga\": 8000,\n      \"catatan\": \"Pakaian putih\"\n    }\n  ],\n  \"pembayaran\": {\n    \"jenis\": \"DP\",\n    \"metode\": \"Tunai\",\n    \"nominal\": 20000\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/transaksi.php",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "transaksi.php"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "3. GET Riwayat Transaksi",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "var json = pm.response.json();",
+                  "pm.test('Riwayat transaksi berupa array', function () {",
+                  "  pm.expect(json.success).to.eql(true);",
+                  "  pm.expect(json.data).to.be.an('array');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/transaksi.php",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "transaksi.php"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "4. GET Detail Transaksi",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "var json = pm.response.json();",
+                  "pm.test('Detail transaksi lengkap', function () {",
+                  "  pm.expect(json.success).to.eql(true);",
+                  "  pm.expect(json.data.invoice).to.eql(pm.collectionVariables.get('transaksi_invoice'));",
+                  "  pm.expect(json.data.items).to.be.an('array').with.lengthOf(2);",
+                  "  pm.expect(json.data.pembayaran).to.be.an('array').with.lengthOf(1);",
+                  "  pm.expect(json.data.status_pembayaran).to.eql('DP');",
+                  "  pm.expect(json.data.sisa).to.eql(20000);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/transaksi.php?id={{transaksi_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "transaksi.php"
+              ],
+              "query": [
+                {
+                  "key": "id",
+                  "value": "{{transaksi_id}}"
+                }
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Pembayaran",
+      "item": [
+        {
+          "name": "1. POST Pembayaran Tambahan (DP)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 201', function () {",
+                  "  pm.response.to.have.status(201);",
+                  "});",
+                  "var json = pm.response.json();",
+                  "pm.test('Sisa tagihan berkurang', function () {",
+                  "  pm.expect(json.success).to.eql(true);",
+                  "  pm.expect(json.data.dibayar).to.eql(35000);",
+                  "  pm.expect(json.data.sisa).to.eql(5000);",
+                  "  pm.expect(json.data.status_pembayaran).to.eql('DP');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"transaksi_id\": \"{{transaksi_id}}\",\n  \"metode\": \"QRIS\",\n  \"nominal\": 15000\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/pembayaran.php",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "pembayaran.php"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "2. POST Pelunasan (Lunas)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 201', function () {",
+                  "  pm.response.to.have.status(201);",
+                  "});",
+                  "var json = pm.response.json();",
+                  "pm.test('Transaksi lunas', function () {",
+                  "  pm.expect(json.success).to.eql(true);",
+                  "  pm.expect(json.data.dibayar).to.eql(40000);",
+                  "  pm.expect(json.data.sisa).to.eql(0);",
+                  "  pm.expect(json.data.status_pembayaran).to.eql('Lunas');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"transaksi_id\": \"{{transaksi_id}}\",\n  \"metode\": \"Tunai\",\n  \"nominal\": 5000\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/pembayaran.php",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "pembayaran.php"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "3. POST Pembayaran Melebihi Sisa (422)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 422', function () {",
+                  "  pm.response.to.have.status(422);",
+                  "});",
+                  "var json = pm.response.json();",
+                  "pm.test('Pembayaran berlebih ditolak', function () {",
+                  "  pm.expect(json.success).to.eql(false);",
+                  "  pm.expect(json.message).to.eql('Pembayaran melebihi sisa tagihan');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"transaksi_id\": \"{{transaksi_id}}\",\n  \"metode\": \"Tunai\",\n  \"nominal\": 1000\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/pembayaran.php",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "pembayaran.php"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "4. GET Verifikasi Status Lunas",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "var json = pm.response.json();",
+                  "pm.test('Transaksi berstatus Lunas dengan sisa 0', function () {",
+                  "  pm.expect(json.success).to.eql(true);",
+                  "  pm.expect(json.data.status_pembayaran).to.eql('Lunas');",
+                  "  pm.expect(json.data.sisa).to.eql(0);",
+                  "  pm.expect(json.data.dibayar).to.eql(40000);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/transaksi.php?id={{transaksi_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "transaksi.php"
+              ],
+              "query": [
+                {
+                  "key": "id",
+                  "value": "{{transaksi_id}}"
+                }
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    }
+  ]
+}
