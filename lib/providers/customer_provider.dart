@@ -12,6 +12,19 @@ class CustomerProvider extends ChangeNotifier {
 
   List<Pelanggan> _pelanggan = [];
   bool _isLoading = false;
+  bool _disposed = false;
+
+  @override
+  void dispose() {
+    _disposed = true;
+    super.dispose();
+  }
+
+  // Respons yang selesai setelah logout tidak lagi memiliki pendengar.
+  void _notify() {
+    if (!_disposed) notifyListeners();
+  }
+
   String? _errorMessage;
 
   List<Pelanggan> get pelanggan => List.unmodifiable(_pelanggan);
@@ -25,7 +38,7 @@ class CustomerProvider extends ChangeNotifier {
 
     _isLoading = true;
     _errorMessage = null;
-    notifyListeners();
+    _notify();
 
     try {
       _pelanggan = await _service.getPelanggan();
@@ -34,14 +47,14 @@ class CustomerProvider extends ChangeNotifier {
       _errorMessage = _pesanError(e, 'Gagal mengambil data pelanggan');
     } finally {
       _isLoading = false;
-      notifyListeners();
+      _notify();
     }
   }
 
   Future<Pelanggan> tambahPelanggan(Pelanggan pelanggan) async {
     final hasil = await _service.tambahPelanggan(pelanggan);
     _pelanggan.add(hasil);
-    notifyListeners();
+    _notify();
     return hasil;
   }
 
@@ -53,14 +66,14 @@ class CustomerProvider extends ChangeNotifier {
       _pelanggan[index] = hasil;
     }
 
-    notifyListeners();
+    _notify();
     return hasil;
   }
 
   Future<void> hapusPelanggan(String id) async {
     await _service.hapusPelanggan(id);
     _pelanggan.removeWhere((item) => item.id == id);
-    notifyListeners();
+    _notify();
   }
 
   List<Pelanggan> cariPelanggan(String keyword) {

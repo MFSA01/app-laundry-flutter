@@ -4,14 +4,19 @@ import '../widgets/dashboard_header.dart';
 import '../widgets/summary_card.dart';
 
 class OwnerDashboard extends StatelessWidget {
+  final String nama;
   final VoidCallback onTransaksiBaru;
 
-  const OwnerDashboard({super.key, required this.onTransaksiBaru});
+  const OwnerDashboard({
+    super.key,
+    required this.onTransaksiBaru,
+    required this.nama,
+  });
   @override
   Widget build(BuildContext context) {
     return Column(
       children: [
-        const DashboardHeader(nama: 'Owner', role: 'Owner'),
+        DashboardHeader(nama: nama, role: 'Owner'),
 
         Expanded(
           child: SingleChildScrollView(
@@ -22,6 +27,9 @@ class OwnerDashboard extends StatelessWidget {
                 const Text(
                   'Ringkasan Hari Ini',
                   style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold),
+                ),
+                const Text(
+                  'Data contoh. Lihat pembayaran aktual di tab Keuangan.',
                 ),
                 const SizedBox(height: 16),
 

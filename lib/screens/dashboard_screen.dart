@@ -2,10 +2,13 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../models/pelanggan.dart';
+import '../providers/auth_provider.dart';
 import '../providers/transaction_provider.dart';
 import '../services/transaction_service.dart';
 import '../theme/app_theme.dart';
 import 'customer_management_screen.dart';
+import 'finance_screen.dart';
+import 'user_management_screen.dart';
 import 'customer_screen.dart';
 import 'owner_dashboard.dart';
 import 'profile_screen.dart';
@@ -16,11 +19,13 @@ import 'transaction_screen.dart';
 
 class DashboardScreen extends StatefulWidget {
   final String role;
+  final String? nama;
   final TransactionService? transactionService;
 
   const DashboardScreen({
     super.key,
     required this.role,
+    this.nama,
     this.transactionService,
   });
 
@@ -56,19 +61,26 @@ class _DashboardScreenState extends State<DashboardScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final bool isOwner = widget.role == 'Owner';
+    final isOwner =
+        context.watch<AuthProvider?>()?.isOwner ?? (widget.role == 'Owner');
 
     final List<Widget> pages = [
       isOwner
-          ? OwnerDashboard(onTransaksiBaru: transaksiBaru)
-          : StaffDashboard(onTransaksiBaru: transaksiBaru),
+          ? OwnerDashboard(
+              nama: widget.nama ?? widget.role,
+              onTransaksiBaru: transaksiBaru,
+            )
+          : StaffDashboard(
+              nama: widget.nama ?? widget.role,
+              onTransaksiBaru: transaksiBaru,
+            ),
       selectedIndex == 1
           ? TransactionListScreen(service: widget.transactionService)
           : const SizedBox.shrink(),
-      const _MasterDataMenuPage(),
-      isOwner
-          ? const Center(child: Text('Halaman Keuangan'))
-          : const ProfileScreen(),
+      _MasterDataMenuPage(isOwner: isOwner),
+      if (isOwner)
+        selectedIndex == 3 ? const FinanceScreen() : const SizedBox.shrink(),
+      const ProfileScreen(),
     ];
 
     return Scaffold(
@@ -98,9 +110,14 @@ class _DashboardScreenState extends State<DashboardScreen> {
             selectedIcon: Icon(Icons.inventory_2),
             label: 'Master',
           ),
-          NavigationDestination(
-            icon: Icon(isOwner ? Icons.bar_chart : Icons.person_outline),
-            label: isOwner ? 'Keuangan' : 'Profil',
+          if (isOwner)
+            const NavigationDestination(
+              icon: Icon(Icons.bar_chart),
+              label: 'Keuangan',
+            ),
+          const NavigationDestination(
+            icon: Icon(Icons.person_outline),
+            label: 'Profil',
           ),
         ],
       ),
@@ -109,7 +126,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
 }
 
 class _MasterDataMenuPage extends StatelessWidget {
-  const _MasterDataMenuPage();
+  const _MasterDataMenuPage({required this.isOwner});
+  final bool isOwner;
 
   @override
   Widget build(BuildContext context) {
@@ -122,7 +140,9 @@ class _MasterDataMenuPage extends StatelessWidget {
         ),
         const SizedBox(height: 6),
         Text(
-          'Kelola data pelanggan dan layanan laundry.',
+          isOwner
+              ? 'Kelola pelanggan, layanan, dan akun pengguna.'
+              : 'Kelola data pelanggan laundry.',
           style: TextStyle(color: Colors.grey.shade700),
         ),
         const SizedBox(height: 20),
@@ -139,20 +159,32 @@ class _MasterDataMenuPage extends StatelessWidget {
             );
           },
         ),
-        const SizedBox(height: 12),
-        _MasterMenuCard(
-          icon: Icons.local_laundry_service_outlined,
-          title: 'Master Layanan',
-          subtitle: 'Kelola layanan, satuan, dan harga laundry',
-          onTap: () {
-            Navigator.push(
+        if (isOwner) ...[
+          const SizedBox(height: 12),
+          _MasterMenuCard(
+            icon: Icons.local_laundry_service_outlined,
+            title: 'Master Layanan',
+            subtitle: 'Kelola layanan, satuan, dan harga laundry',
+            onTap: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (context) => const ServiceManagementScreen(),
+                ),
+              );
+            },
+          ),
+          const SizedBox(height: 12),
+          _MasterMenuCard(
+            icon: Icons.manage_accounts_outlined,
+            title: 'Manajemen Pengguna',
+            subtitle: 'Buat akun dan atur status pengguna',
+            onTap: () => Navigator.push(
               context,
-              MaterialPageRoute(
-                builder: (context) => const ServiceManagementScreen(),
-              ),
-            );
-          },
-        ),
+              MaterialPageRoute(builder: (_) => const UserManagementScreen()),
+            ),
+          ),
+        ],
       ],
     );
   }

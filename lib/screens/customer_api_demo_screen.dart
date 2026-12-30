@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 
 import '../models/pelanggan.dart';
 import '../services/customer_service.dart';
@@ -19,7 +20,7 @@ class _CustomerApiDemoScreenState extends State<CustomerApiDemoScreen> {
   @override
   void initState() {
     super.initState();
-    _service = widget.service ?? CustomerService();
+    _service = widget.service ?? context.read<CustomerService>();
     futurePelanggan = _service.getPelanggan();
   }
 

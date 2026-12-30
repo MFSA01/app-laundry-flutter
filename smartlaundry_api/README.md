@@ -1,26 +1,24 @@
-# SmartLaundry API (Modul 12)
+# SmartLaundry API (Modul 13)
 
 REST API PHP + PDO + MySQL untuk aplikasi SmartLaundry. Data pelanggan, layanan, transaksi, detail transaksi, dan pembayaran kini tersimpan permanen di database `smart_laundry`.
 
 ## 1. Persiapan Database
 
-Jalankan dari terminal yang memiliki akses ke MySQL (Laragon/XAMPP/CLI):
+Gunakan PHP 8.1+ dengan `pdo_mysql` dan `mbstring`. Jalankan MySQL terlebih dahulu. Contoh PowerShell dari root proyek dengan MySQL di PATH atau terminal Laragon.
 
-```bash
-cd smartlaundry_api
-mysql -h 127.0.0.1 -u root < database/schema.sql
-mysql -h 127.0.0.1 -u root < database/create_user.sql
+```powershell
+Set-Location smartlaundry_api
+Get-Content database/schema.sql | mysql -h 127.0.0.1 -u root
+# Hanya untuk instalasi baru. Skrip ini juga mengatur ulang sandi akun DB aplikasi.
+Get-Content database/create_user.sql | mysql -h 127.0.0.1 -u root
+php scripts/seed_users.php
 ```
 
-Skrip tersebut membuat:
+Jika akun database Modul 12 sudah tersedia, lewati `create_user.sql`. Tambahkan `-p` untuk akun root bersandi. Di luar terminal Laragon, gunakan jalur `mysql.exe` yang sesuai dengan instalasi lokal.
 
-- Database `smart_laundry` dengan 5 tabel: `pelanggan`, `layanan`, `transaksi`, `transaksi_detail`, `pembayaran`.
-- User aplikasi `smartlaundry_app` dengan kata sandi `admin` untuk host `localhost` dan `127.0.0.1`.
-- Master data awal:
-  - Pelanggan: `P001`, `P002`, `P003`, `UMUM`.
-  - Layanan: `L001` Cuci Setrika, `L002` Cuci Kering, `L003` Setrika Saja, `L004` Bedcover.
+Skema menambahkan `users`, `user_tokens`, `login_history`, dan `transaksi_pembuat` pada lima tabel Modul 12. Skema juga mengisi master pelanggan dan layanan contoh yang belum ada. Data transaksi lama tetap dipertahankan. Untuk menambahkan tabel saja, jalankan blok SQL dari komentar `-- Modul 13.` hingga sebelum `-- Master data awal` di database `smart_laundry`.
 
-Tidak ada data transaksi contoh yang di-seed; tabel transaksi, detail, dan pembayaran dibuat kosong.
+Skrip seed khusus CLI membuat dua [akun praktikum](../modul-13.md) tanpa mengganti password akun yang sudah ada.
 
 Koneksi database ada di `config/database.php` dan dapat disesuaikan lewat environment variable `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, dan `DB_PASS`. Default-nya:
 
@@ -37,20 +35,34 @@ password : admin
 Dari folder `smartlaundry_api`:
 
 ```bash
-php -S 0.0.0.0:8000
+php -S 127.0.0.1:8000 router.php
 ```
 
 Atau dari root project:
 
 ```bash
-php -S 0.0.0.0:8000 -t smartlaundry_api
+php -S 127.0.0.1:8000 -t smartlaundry_api smartlaundry_api/router.php
 ```
 
 Base URL lokal: `http://localhost:8000`.
 
 ## 3. Endpoint
 
-Semua response memakai format JSON:
+Gunakan router di atas agar direktori SQL, skrip, dan konfigurasi tidak disajikan. Semua endpoint aplikasi selain login memerlukan header `Authorization: Bearer <token>`. Kirim body sebagai JSON. Server mengembalikan 401 untuk sesi yang tidak valid dan 403 untuk hak akses yang tidak sesuai.
+
+| Metode | Endpoint | Penggunaan |
+| --- | --- | --- |
+| POST | `/auth/login.php` | Kirim `email` dan `password`, simpan `data.token` |
+| GET | `/auth/me.php` | Profil dan sisa masa berlaku dalam detik |
+| PUT | `/auth/me.php` | Perbarui `nama`, `telepon`, `cabang` |
+| POST | `/auth/logout.php` | Cabut token sekarang, atau kirim `{"all":true}` untuk semua perangkat |
+| POST | `/auth/password.php` | Kirim `current_password` dan `new_password`, semua sesi dicabut |
+| GET | `/auth/history.php` | 20 upaya login pribadi terakhir |
+| GET | `/katalog.php` | Tarif aktif untuk transaksi kedua peran |
+| GET, POST, PUT | `/users.php` | Owner melihat, membuat, mengaktifkan atau menonaktifkan akun |
+| GET | `/laporan/keuangan.php` | Owner melihat tagihan, pemasukan dan piutang |
+
+Seluruh metode `/layanan.php` khusus Owner. Pelanggan, transaksi, dan pembayaran tersedia bagi kedua peran. Setiap respons menggunakan format JSON berikut.
 
 ```json
 {
@@ -125,7 +137,9 @@ Contoh payload `POST /transaksi.php`:
 
 ## 4. Postman Collection
 
-Import file:
+Jalankan [koleksi Modul 13](postman/SmartLaundry_Modul13.postman_collection.json) secara berurutan di Collection Runner dengan akun seed lokal. Login menyetel token sementara untuk request berikutnya, lalu logout mencabutnya. Gunakan database praktikum.
+
+Untuk mengulang pengujian Modul 12, isi variabel `owner_token` pada koleksi berikut dengan token Owner yang masih aktif. Jangan mengekspor atau menyimpan token ke Git.
 
 ```text
 smartlaundry_api/postman/SmartLaundry_Modul12.postman_collection.json

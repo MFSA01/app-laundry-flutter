@@ -14,9 +14,14 @@ class ApiException implements Exception {
 }
 
 class ApiService {
-  ApiService({http.Client? client}) : _client = client ?? http.Client();
+  ApiService({http.Client? client, this.token, this.onUnauthorized})
+    : _client = client ?? http.Client();
 
   final http.Client _client;
+  final String? token;
+  final Future<void> Function()? onUnauthorized;
+
+  void close() => _client.close();
 
   static const _timeout = Duration(seconds: 15);
 
@@ -40,6 +45,9 @@ class ApiService {
     }
 
     final request = http.Request(method, uri);
+    if (token != null) {
+      request.headers['Authorization'] = 'Bearer $token';
+    }
     request.headers.addAll(const {
       'Accept': 'application/json',
       'Content-Type': 'application/json',
@@ -62,6 +70,14 @@ class ApiService {
       throw const ApiException('Periksa koneksi internet');
     }
 
+    // Sesi berakhir juga jika proxy mengembalikan 401 tanpa JSON.
+    if (response.statusCode == 401 && token != null) {
+      await onUnauthorized?.call();
+      throw const ApiException(
+        'Sesi telah berakhir. Silakan masuk kembali.',
+        401,
+      );
+    }
     late final dynamic decoded;
 
     try {

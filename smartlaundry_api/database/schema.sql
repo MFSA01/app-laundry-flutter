@@ -1,4 +1,4 @@
--- SmartLaundry Modul 12 - skema database MySQL
+-- SmartLaundry Modul 13 - skema database MySQL
 -- Jalankan sebagai root: mysql -u root < database/schema.sql
 -- Lalu buat user aplikasi dengan: mysql -u root < database/create_user.sql
 
@@ -75,6 +75,49 @@ CREATE TABLE IF NOT EXISTS pembayaran (
   nominal BIGINT UNSIGNED NOT NULL,
   CONSTRAINT fk_pembayaran_transaksi
     FOREIGN KEY (transaksi_id) REFERENCES transaksi(id) ON DELETE RESTRICT
+) ENGINE=InnoDB;
+
+-- Modul 13. Semua tabel dapat ditambahkan ke database Modul 12.
+CREATE TABLE IF NOT EXISTS users (
+  id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  nama VARCHAR(100) NOT NULL,
+  email VARCHAR(150) NOT NULL UNIQUE,
+  password VARCHAR(255) NOT NULL,
+  role ENUM('owner','staff') NOT NULL DEFAULT 'staff',
+  is_active TINYINT(1) NOT NULL DEFAULT 1,
+  telepon VARCHAR(15) NOT NULL DEFAULT '',
+  cabang VARCHAR(100) NOT NULL DEFAULT 'SmartLaundry Pusat',
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+) ENGINE=InnoDB;
+
+CREATE TABLE IF NOT EXISTS user_tokens (
+  id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  user_id INT UNSIGNED NOT NULL,
+  token_hash CHAR(64) CHARACTER SET ascii COLLATE ascii_bin NOT NULL UNIQUE,
+  expires_at DATETIME NOT NULL COMMENT 'UTC',
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
+  INDEX (expires_at)
+) ENGINE=InnoDB;
+
+CREATE TABLE IF NOT EXISTS login_history (
+  id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  user_id INT UNSIGNED NULL,
+  email VARCHAR(150) NOT NULL,
+  ip VARCHAR(45) NOT NULL,
+  success TINYINT(1) NOT NULL,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE SET NULL,
+  INDEX (email, ip, success, created_at),
+  INDEX (user_id, id)
+) ENGINE=InnoDB;
+
+-- Relasi terpisah agar transaksi lama tidak perlu diubah.
+CREATE TABLE IF NOT EXISTS transaksi_pembuat (
+  transaksi_id BIGINT UNSIGNED PRIMARY KEY,
+  user_id INT UNSIGNED NOT NULL,
+  FOREIGN KEY (transaksi_id) REFERENCES transaksi(id) ON DELETE CASCADE,
+  FOREIGN KEY (user_id) REFERENCES users(id)
 ) ENGINE=InnoDB;
 
 -- Master data awal Modul 12 (tanpa transaksi contoh).

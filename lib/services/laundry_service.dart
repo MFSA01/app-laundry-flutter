@@ -9,7 +9,7 @@ class LaundryService {
   final ApiService _apiService;
 
   Future<List<Layanan>> getLayanan() async {
-    final data = await _apiService.getList(ApiConfig.layanan);
+    final data = await _apiService.getList(ApiConfig.katalog);
 
     return data.map((item) {
       return Layanan.fromJson(Map<String, dynamic>.from(item as Map));

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../models/layanan.dart';
+import '../providers/auth_provider.dart';
 import '../providers/service_provider.dart';
 import '../services/api_service.dart';
 import '../theme/app_theme.dart';
@@ -25,7 +26,7 @@ class _ServiceManagementScreenState extends State<ServiceManagementScreen> {
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted) return;
+      if (!mounted || context.read<AuthProvider?>()?.isOwner == false) return;
       context.read<ServiceProvider>().loadLayanan();
     });
   }
@@ -115,6 +116,9 @@ class _ServiceManagementScreenState extends State<ServiceManagementScreen> {
 
   @override
   Widget build(BuildContext context) {
+    if (context.watch<AuthProvider?>()?.isOwner == false) {
+      return const Scaffold(body: Center(child: Text('Akses ditolak')));
+    }
     final provider = context.watch<ServiceProvider>();
     final daftar = provider.cariLayanan(_keyword);
 

@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 
 import '../models/layanan.dart';
+import '../providers/auth_provider.dart';
 import '../providers/service_provider.dart';
 import '../services/api_service.dart';
 
@@ -151,6 +152,9 @@ class _ServiceFormScreenState extends State<ServiceFormScreen> {
 
   @override
   Widget build(BuildContext context) {
+    if (context.watch<AuthProvider?>()?.isOwner == false) {
+      return const Scaffold(body: Center(child: Text('Akses ditolak')));
+    }
     return Scaffold(
       appBar: AppBar(
         title: Text(_modeEdit ? 'Edit Layanan' : 'Tambah Layanan'),

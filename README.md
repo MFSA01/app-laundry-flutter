@@ -6,47 +6,23 @@ login.
 
 ---
 
-## Fitur
+## Modul 13
 
-- **Onboarding** — layar sambutan (`WelcomeScreen`) dengan tombol masuk.
-- **Login berbasis role** — satu form login, diarahkan ke dashboard sesuai peran.
-- **Dashboard Staff** — ringkasan order masuk & siap diambil, daftar deadline
-  hari ini, dan tombol transaksi baru.
-- **Dashboard Owner** — ringkasan pemasukan, pengeluaran, laba bersih, dan
-  transaksi aktif.
-- **Profil akun** — informasi akun, pengaturan notifikasi, ubah kata sandi,
-  bantuan, serta keluar akun dengan dialog konfirmasi.
-- **Daftar layanan** — harga cuci setrika, cuci kering, setrika saja, dan
-  bedcover, dibangun dengan `ListView.builder`.
-- **Status transaksi berwarna** — badge otomatis berubah warna sesuai status.
-- **Navigasi bawah** — Beranda, Transaksi, Stok, dan Profil/Keuangan.
+Lihat [hasil latihan, gambar aplikasi, dan panduan praktikum](modul-13.md).
+Mulai dari [persiapan database dan API](smartlaundry_api/README.md). Login memerlukan server PHP dan MySQL yang aktif.
 
----
+- AuthGate memeriksa sesi tersimpan sebelum membuka dashboard. Login memakai email dan kata sandi yang diverifikasi API.
+- Owner dan Staff dapat mengelola pelanggan, membuat transaksi, dan menerima pembayaran.
+- Owner dapat mengatur layanan, membuat dan menonaktifkan akun, serta melihat laporan keuangan.
+- Kedua peran dapat mengubah profil dan kata sandi, memeriksa riwayat login, dan keluar dari satu atau semua perangkat.
+- Angka contoh pada Beranda masih berasal dari modul UI. Untuk data pembayaran aktual, gunakan tab Keuangan milik Owner.
 
-## Akun Demo
+| Peran praktikum | Email | Kata sandi |
+| --- | --- | --- |
+| Owner | `owner@laundry.com` | `Owner123!` |
+| Staff | `staff@laundry.com` | `Staff123!` |
 
-Kredensial masih **hardcoded** di
-`lib/screens/login_screen_class.dart` pada map `_accounts`.
-
-| Email             | Kata Sandi | Role  |
-| ----------------- | ---------- | ----- |
-| `stevi@gmail.com` | `12345`    | Owner |
-| `siti@gmail.com`  | `12345`    | Staff |
-
-> Email dan kata sandi tidak membedakan huruf besar/kecil karena di-`trim()` dan
-> di-`toLowerCase()` sebelum dicek.
-
-### Alur navigasi
-
-```
-WelcomeScreen → LoginScreen → DashboardScreen(role)
-                                   ├── Beranda   → OwnerDashboard / StaffDashboard
-                                   ├── Transaksi → placeholder
-                                   ├── Stok      → placeholder
-                                   └── Keuangan / Profil → ProfileScreen (Staff)
-```
-
----
+Akun dibuat dengan `php smartlaundry_api/scripts/seed_users.php` untuk pengujian lokal. Huruf besar, huruf kecil, dan spasi pada kata sandi diperhitungkan.
 
 ## Pemetaan Warna Status
 
@@ -73,11 +49,11 @@ lib/
 │   └── layanan.dart                 # Model Layanan + koleksi daftarLayanan
 ├── screens/
 │   ├── welcome_screen.dart          # Layar sambutan
-│   ├── login_screen_class.dart      # Form login + cek kredensial
+│   ├── login_screen_class.dart      # Form login REST API
 │   ├── dashboard_screen.dart        # Shell bottom navigation per role
 │   ├── staff_dashboard.dart         # Beranda Staff
 │   ├── owner_dashboard.dart         # Beranda Owner
-│   ├── profile_screen.dart          # Profil akun Staff
+│   ├── profile_screen.dart          # Profil kedua peran
 │   └── layanan_screen.dart          # Daftar layanan (ListView.builder)
 ├── theme/
 │   └── app_theme.dart               # Warna & tema Material 3
@@ -96,7 +72,7 @@ assets/
 └── staff.png
 
 test/
-├── widget_test.dart                 # Alur welcome, login, dashboard, profil
+├── widget_test.dart                 # Login, sesi, hak akses dan logout
 ├── layanan_screen_test.dart         # Daftar layanan
 ├── customer_card_test.dart          # CustomerCard
 └── status_badge_test.dart           # Warna status transaksi
@@ -107,12 +83,12 @@ test/
 ## Teknologi
 
 - **Flutter 3.47** (Material 3) / **Dart 3.13**
-- Tanpa dependency eksternal selain `cupertino_icons`
+- Provider, HTTP, Flutter Secure Storage dan Local Auth
 - Aset didaftarkan per folder melalui `pubspec.yaml` (`assets/`)
 
 ---
 
-## Cara Menjalankan
+## Menjalankan Flutter setelah API aktif
 
 ```bash
 # 1. Ambil dependency
@@ -133,25 +109,3 @@ Untuk build web:
 ```bash
 flutter build web --release
 ```
-
----
-
-## Status & Keterbatasan
-
-Project ini masih berupa prototipe UI, sehingga:
-
-- **Login dan data masih hardcoded** — belum ada backend, database, atau API.
-- **Tab Transaksi dan Stok** masih berupa placeholder.
-- **`LayananScreen` belum terhubung** ke bottom navigation; saat ini harus
-  dibuka manual, misalnya:
-  ```dart
-  Navigator.of(context).push(
-    MaterialPageRoute(builder: (_) => const LayananScreen()),
-  );
-  ```
-- **`CustomerCard`** sudah tersedia sebagai widget reusable, tetapi belum
-  dipakai di layar mana pun.
-- Data profil (nama, WhatsApp, cabang, email) pada `ProfileScreen` masih statis.
-
-Langkah lanjutan yang disarankan: integrasi backend/auth sungguhan, halaman
-transaksi, manajemen stok, dan daftar pelanggan yang memakai `CustomerCard`.

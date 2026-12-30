@@ -146,7 +146,7 @@ class _PaymentScreenState extends State<PaymentScreen> {
       _errorMessage = null;
     });
 
-    final service = widget.service ?? TransactionService();
+    final service = widget.service ?? context.read<TransactionService>();
     var sukses = false;
 
     try {

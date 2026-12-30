@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 
 import '../models/transaksi.dart';
 import '../services/api_service.dart';
@@ -23,7 +24,7 @@ class _TransactionListScreenState extends State<TransactionListScreen> {
   @override
   void initState() {
     super.initState();
-    _service = widget.service ?? TransactionService();
+    _service = widget.service ?? context.read<TransactionService>();
     _futureTransaksi = _service.getTransaksi();
   }
 

@@ -2,8 +2,9 @@
 
 declare(strict_types=1);
 
-require_once __DIR__ . '/helpers/response.php';
-require_once __DIR__ . '/config/database.php';
+require_once __DIR__ . '/helpers/auth.php';
+$user = requireAuth($pdo);
+requireRole($user, ['owner', 'staff']);
 
 $method = $_SERVER['REQUEST_METHOD'] ?? 'GET';
 
@@ -199,6 +200,8 @@ if ($method === 'POST') {
         );
         $stmt->execute([$requestId, $pelangganId, $estimasi, $subtotal, $diskon, $total, $catatan]);
         $transaksiId = (int) $pdo->lastInsertId();
+        $pdo->prepare('INSERT INTO transaksi_pembuat (transaksi_id, user_id) VALUES (?, ?)')
+            ->execute([$transaksiId, $user['id']]);
 
         $stmt = $pdo->prepare(
             'INSERT INTO transaksi_detail
@@ -270,9 +273,11 @@ if ($method === 'GET') {
     $sql = '
         SELECT
             t.*,
+            pembuat.user_id AS created_by,
             p.nama AS nama_pelanggan,
             COALESCE(b.dibayar, 0) AS dibayar
         FROM transaksi t
+        LEFT JOIN transaksi_pembuat pembuat ON pembuat.transaksi_id = t.id
         JOIN pelanggan p ON p.id = t.pelanggan_id
         LEFT JOIN (
             SELECT transaksi_id, SUM(nominal) AS dibayar

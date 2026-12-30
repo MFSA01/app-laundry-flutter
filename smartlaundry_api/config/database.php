@@ -24,7 +24,7 @@ try {
     ]);
     $pdo->exec("SET time_zone = '+07:00'");
 } catch (PDOException $e) {
-    error_log('Koneksi database gagal: ' . $e->getMessage());
+    error_log('Koneksi database gagal: ' . $e->getCode());
 
     http_response_code(500);
     header('Content-Type: application/json; charset=utf-8');

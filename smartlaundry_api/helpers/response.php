@@ -3,11 +3,13 @@
 declare(strict_types=1);
 
 date_default_timezone_set('Asia/Jakarta');
+ini_set('display_errors', '0');
 
 header('Content-Type: application/json; charset=utf-8');
 header('Access-Control-Allow-Origin: *');
 header('Access-Control-Allow-Methods: GET, POST, PUT, DELETE, OPTIONS');
-header('Access-Control-Allow-Headers: Content-Type, Accept');
+header('Access-Control-Allow-Headers: Content-Type, Accept, Authorization');
+header('Cache-Control: no-store');
 
 if (($_SERVER['REQUEST_METHOD'] ?? '') === 'OPTIONS') {
     http_response_code(204);
@@ -75,6 +77,11 @@ function isDuplicateKey(PDOException $e): bool
 }
 
 set_exception_handler(function (Throwable $e): void {
+    global $pdo;
+    if (isset($pdo) && $pdo->inTransaction()) {
+        $pdo->rollBack();
+    }
+
     if ($e instanceof ApiException) {
         response(false, $e->getMessage(), null, $e->status);
     }
@@ -83,6 +90,6 @@ set_exception_handler(function (Throwable $e): void {
         response(false, 'Data duplikat atau masih digunakan', null, 409);
     }
 
-    error_log((string) $e);
+    error_log(get_class($e) . ' di ' . basename($e->getFile()) . ':' . $e->getLine());
     response(false, 'Terjadi kesalahan pada server', null, 500);
 });

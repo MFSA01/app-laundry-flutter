@@ -1,10 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
-import '../providers/transaction_provider.dart';
+import '../providers/auth_provider.dart';
 import '../theme/app_theme.dart';
 import 'edit_profile_screen.dart';
-import 'login_screen_class.dart';
+import 'account_form_screen.dart';
+import 'login_history_screen.dart';
 
 class ProfileScreen extends StatefulWidget {
   const ProfileScreen({super.key});
@@ -14,20 +15,40 @@ class ProfileScreen extends StatefulWidget {
 }
 
 class _ProfileScreenState extends State<ProfileScreen> {
-  String _name = 'Siti Amelia';
-  final String _role = 'Staff / Kasir';
-  String _email = 'siti@smartlaundry.id';
-  String _whatsapp = '081234567890';
-  String _branch = 'SmartLaundry Pusat';
+  late String _name, _role, _email, _whatsapp, _branch;
+  late final Future<bool> _hasBiometrics;
+
+  @override
+  void initState() {
+    super.initState();
+    final auth = context.read<AuthProvider?>();
+    final user = auth?.user;
+    _name = user?.nama ?? '';
+    _role = user?.roleLabel ?? '';
+    _email = user?.email ?? '';
+    _whatsapp = user?.telepon ?? '';
+    _branch = user?.cabang ?? '';
+    _hasBiometrics = auth?.supportsBiometrics() ?? Future.value(false);
+  }
+
+  void _showError(AuthProvider auth) {
+    if (!mounted || !auth.isAuthenticated) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(auth.errorMessage ?? 'Gagal menyimpan perubahan')),
+    );
+  }
+
   static const _red = Color(0xFFDA1E28);
 
   bool _notificationsOn = true;
 
   Future<void> _editProfil() async {
+    final auth = context.read<AuthProvider?>();
     final hasil = await Navigator.push<ProfileData>(
       context,
       MaterialPageRoute(
         builder: (context) => EditProfileScreen(
+          emailReadOnly: auth != null,
           profil: ProfileData(
             nama: _name,
             email: _email,
@@ -40,6 +61,16 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
     if (!mounted || hasil == null) return;
 
+    if (auth != null &&
+        !await auth.updateProfile(
+          hasil.nama,
+          hasil.telepon,
+          hasil.namaLaundry,
+        )) {
+      _showError(auth);
+      return;
+    }
+    if (!mounted) return;
     setState(() {
       _name = hasil.nama;
       _email = hasil.email;
@@ -57,11 +88,11 @@ class _ProfileScreenState extends State<ProfileScreen> {
       );
   }
 
-  Future<void> _confirmLogout() async {
+  Future<void> _confirmLogout({bool all = false}) async {
     final shouldLogout = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Keluar dari akun?'),
+        title: Text(all ? 'Keluar dari semua perangkat?' : 'Keluar dari akun?'),
         content: const Text(
           'Anda perlu masuk kembali untuk mengakses SmartLaundry.',
         ),
@@ -81,12 +112,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
     if (shouldLogout != true || !mounted) return;
 
-    context.read<TransactionProvider>().reset();
-
-    Navigator.of(context).pushAndRemoveUntil(
-      MaterialPageRoute<void>(builder: (_) => const LoginScreen()),
-      (route) => false,
-    );
+    final auth = context.read<AuthProvider>();
+    if (!await auth.logout(all: all)) _showError(auth);
   }
 
   void _showUnavailable(String feature) {
@@ -102,6 +129,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final auth = context.watch<AuthProvider?>();
     return SingleChildScrollView(
       padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
       child: Center(
@@ -134,7 +162,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     _InfoRow(
                       icon: Icons.chat_bubble_outline,
                       label: 'Nomor WhatsApp',
-                      value: _whatsapp,
+                      value: _whatsapp.isEmpty ? 'Belum diisi' : _whatsapp,
                     ),
                     const SizedBox(height: 12),
                     _InfoRow(
@@ -172,7 +200,52 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     _MenuRow(
                       icon: Icons.lock_outline,
                       label: 'Ubah Kata Sandi',
-                      onTap: () => _showUnavailable('Ubah Kata Sandi'),
+                      onTap: () => Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (_) => const AccountFormScreen(),
+                        ),
+                      ),
+                    ),
+                    const Divider(height: 1),
+                    _MenuRow(
+                      icon: Icons.history,
+                      label: 'Riwayat Login',
+                      onTap: () => Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (_) => const LoginHistoryScreen(),
+                        ),
+                      ),
+                    ),
+                    if (auth != null)
+                      FutureBuilder<bool>(
+                        future: _hasBiometrics,
+                        builder: (context, snapshot) {
+                          if (snapshot.data != true) {
+                            return const SizedBox.shrink();
+                          }
+                          return _MenuRow(
+                            icon: Icons.fingerprint,
+                            label: 'Biometrik saat membuka aplikasi',
+                            trailing: Switch(
+                              value: auth.biometricLock,
+                              onChanged: auth.isLoading
+                                  ? null
+                                  : (value) async {
+                                      if (!await auth.setBiometricLock(value)) {
+                                        _showError(auth);
+                                      }
+                                    },
+                            ),
+                          );
+                        },
+                      ),
+                    const Divider(height: 1),
+                    _MenuRow(
+                      icon: Icons.devices,
+                      label: 'Keluar dari semua perangkat',
+                      onTap: () => _confirmLogout(all: true),
                     ),
                     const Divider(height: 1),
                     _MenuRow(
@@ -196,7 +269,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
               ),
               const SizedBox(height: 16),
               OutlinedButton.icon(
-                onPressed: _confirmLogout,
+                onPressed: auth == null || auth.isLoading
+                    ? null
+                    : () => _confirmLogout(),
                 icon: const Icon(Icons.logout, size: 18),
                 label: const Text(
                   'Keluar dari Akun',

@@ -19,7 +19,12 @@ class ProfileData {
 class EditProfileScreen extends StatefulWidget {
   final ProfileData profil;
 
-  const EditProfileScreen({super.key, required this.profil});
+  final bool emailReadOnly;
+  const EditProfileScreen({
+    super.key,
+    required this.profil,
+    this.emailReadOnly = false,
+  });
 
   @override
   State<EditProfileScreen> createState() => _EditProfileScreenState();
@@ -116,6 +121,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                 const SizedBox(height: 8),
                 TextFormField(
                   controller: _emailController,
+                  readOnly: widget.emailReadOnly,
                   keyboardType: TextInputType.emailAddress,
                   textInputAction: TextInputAction.next,
                   decoration: const InputDecoration(

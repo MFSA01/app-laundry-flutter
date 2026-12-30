@@ -5,7 +5,12 @@
     "description": "Koleksi pengujian REST API SmartLaundry (pelanggan, layanan, transaksi, pembayaran) menggunakan MySQL dan PDO.\n\nJalankan folder secara berurutan (Collection Runner) agar variable pelanggan_id, layanan_id, dan transaksi_id terisi otomatis.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
+  "auth": {
+    "type": "bearer",
+    "bearer": [{"key": "token", "value": "{{owner_token}}", "type": "string"}]
+  },
   "variable": [
+    {"key": "owner_token", "value": ""},
     {
       "key": "base_url",
       "value": "http://localhost:8000"

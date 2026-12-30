@@ -1,7 +1,9 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
-import 'package:smart_laundry/screens/dashboard_screen.dart';
+import 'package:provider/provider.dart';
+
+import '../providers/auth_provider.dart';
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
@@ -17,21 +19,11 @@ class _LoginScreenState extends State<LoginScreen> {
   static const _muted = Color(0xFF3F4967);
   static const _blue = Color(0xFF0757D6);
 
-  // Akun demo: email -> (kata sandi, role).
-  static const _accounts = <String, ({String password, String role})>{
-    'stevi@gmail.com': (password: '12345', role: 'Owner'),
-    'siti@gmail.com': (password: '12345', role: 'Staff'),
-  };
-
-  // Define a global key for the form, controllers for the email
-  //and password fields, and some state variables.
   final _formKey = GlobalKey<FormState>();
   final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
   bool _hidePassword = true;
-  String? _credentialsError;
-  // Dispose of the controllers when the widget is disposed
-  //to free up resources.
+
   @override
   void dispose() {
     _emailController.dispose();
@@ -39,36 +31,13 @@ class _LoginScreenState extends State<LoginScreen> {
     super.dispose();
   }
 
-  // Clear the credentials error when the user starts typing
-  //in the email or password fields.
-  void _clearCredentialsError(String value) {
-    if (_credentialsError != null) {
-      setState(() => _credentialsError = null);
-    }
-  }
-
-  // Handle the form submission. Validate the form, check the
-  // credentials,
-  //and navigate to the appropriate dashboard screen.
-  void _submit() {
-    final form = _formKey.currentState!;
-    if (!form.validate()) return;
-
-    final email = _emailController.text.trim().toLowerCase();
-    final password = _passwordController.text.trim().toLowerCase();
-
-    final account = _accounts[email];
-    if (account != null && account.password == password) {
-      Navigator.of(context).push(
-        MaterialPageRoute<void>(
-          settings: const RouteSettings(name: '/dashboard'),
-          builder: (_) => DashboardScreen(role: account.role),
-        ),
-      );
-      return;
-    }
-
-    setState(() => _credentialsError = 'Email atau kata sandi salah.');
+  Future<void> _submit() async {
+    if (!_formKey.currentState!.validate()) return;
+    FocusScope.of(context).unfocus();
+    await context.read<AuthProvider>().login(
+      _emailController.text.trim(),
+      _passwordController.text,
+    );
   }
 
   // Define a helper method to create the input decoration
@@ -106,6 +75,7 @@ class _LoginScreenState extends State<LoginScreen> {
   // inputs.
   @override
   Widget build(BuildContext context) {
+    final auth = context.watch<AuthProvider>();
     return Scaffold(
       backgroundColor: const Color(0xFFEEF4FD),
       body: Stack(
@@ -182,7 +152,7 @@ class _LoginScreenState extends State<LoginScreen> {
                               TextFormField(
                                 controller: _emailController,
 
-                                onChanged: _clearCredentialsError,
+                                enabled: !auth.isLoading,
                                 style: const TextStyle(
                                   color: _ink,
                                   fontSize: 19,
@@ -215,8 +185,8 @@ class _LoginScreenState extends State<LoginScreen> {
                               TextFormField(
                                 controller: _passwordController,
 
-                                onChanged: _clearCredentialsError,
-                                forceErrorText: _credentialsError,
+                                enabled: !auth.isLoading,
+
                                 style: const TextStyle(
                                   color: _ink,
                                   fontSize: 19,
@@ -256,8 +226,24 @@ class _LoginScreenState extends State<LoginScreen> {
                               ),
 
                               SizedBox(height: 41 * gapScale),
+                              if (auth.errorMessage != null)
+                                Padding(
+                                  padding: const EdgeInsets.only(bottom: 14),
+                                  child: Semantics(
+                                    liveRegion: true,
+                                    child: Text(
+                                      auth.errorMessage!,
+                                      textAlign: TextAlign.center,
+                                      style: TextStyle(
+                                        color: Theme.of(context)
+                                            .colorScheme
+                                            .error,
+                                      ),
+                                    ),
+                                  ),
+                                ),
                               FilledButton(
-                                onPressed: _submit,
+                                onPressed: auth.isLoading ? null : _submit,
 
                                 style: FilledButton.styleFrom(
                                   minimumSize: const Size(0, 62),
@@ -269,14 +255,50 @@ class _LoginScreenState extends State<LoginScreen> {
                                   ),
 
                                   textStyle: const TextStyle(
+                                    fontFamily: 'Roboto',
                                     fontSize: 23,
 
                                     fontWeight: FontWeight.w800,
                                   ),
                                 ),
 
-                                child: const Text('Masuk'),
+                                child: auth.isLoading
+                                    ? const SizedBox.square(
+                                        dimension: 24,
+                                        child: CircularProgressIndicator(
+                                          color: Colors.white,
+                                          strokeWidth: 3,
+                                        ),
+                                      )
+                                    : const Text('Masuk'),
                               ),
+                              const SizedBox(height: 18),
+                              const Row(
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                children: [
+                                  Icon(
+                                    Icons.verified_user_outlined,
+                                    size: 17,
+                                    color: _muted,
+                                  ),
+                                  SizedBox(width: 6),
+                                  Flexible(
+                                    child: Text(
+                                      'Autentikasi melalui REST API',
+                                      style: TextStyle(color: _muted),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                              if (auth.canRetry)
+                                TextButton(
+                                  onPressed: auth.isLoading
+                                      ? null
+                                      : auth.initialize,
+                                  child: const Text(
+                                    'Coba validasi sesi kembali',
+                                  ),
+                                ),
                             ],
                           ),
                         ),

@@ -2,8 +2,9 @@
 
 declare(strict_types=1);
 
-require_once __DIR__ . '/helpers/response.php';
-require_once __DIR__ . '/config/database.php';
+require_once __DIR__ . '/helpers/auth.php';
+$user = requireAuth($pdo);
+requireRole($user, ['owner', 'staff']);
 
 $method = $_SERVER['REQUEST_METHOD'] ?? 'GET';
 $id = $_GET['id'] ?? null;

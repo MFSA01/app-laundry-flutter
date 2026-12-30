@@ -5,9 +5,14 @@ import '../widgets/summary_card.dart';
 import '../widgets/transaction_card.dart';
 
 class StaffDashboard extends StatelessWidget {
+  final String nama;
   final VoidCallback onTransaksiBaru;
 
-  const StaffDashboard({super.key, required this.onTransaksiBaru});
+  const StaffDashboard({
+    super.key,
+    required this.onTransaksiBaru,
+    required this.nama,
+  });
 
   static const List<Map<String, String>> transaksi = [
     {
@@ -28,7 +33,7 @@ class StaffDashboard extends StatelessWidget {
   Widget build(BuildContext context) {
     return Column(
       children: [
-        const DashboardHeader(nama: 'Siti', role: 'Staff'),
+        DashboardHeader(nama: nama, role: 'Staff'),
 
         Expanded(
           child: SingleChildScrollView(
@@ -37,6 +42,10 @@ class StaffDashboard extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
 
               children: [
+                const Text(
+                  'Data contoh. Lihat pesanan aktual di tab Transaksi.',
+                ),
+                const SizedBox(height: 12),
                 const SizedBox(
                   height: 100,
                   child: Row(

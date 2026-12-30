@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 import 'package:flutter/services.dart';
 
 import '../models/transaksi.dart';
@@ -74,7 +75,7 @@ class _PelunasanScreenState extends State<PelunasanScreen> {
       _errorMessage = null;
     });
 
-    final service = widget.service ?? TransactionService();
+    final service = widget.service ?? context.read<TransactionService>();
     var sukses = false;
 
     try {

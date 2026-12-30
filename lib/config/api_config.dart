@@ -22,4 +22,9 @@ class ApiConfig {
   static String get transaksi => '$baseUrl/transaksi.php';
 
   static String get pembayaran => '$baseUrl/pembayaran.php';
+
+  static String get katalog => '$baseUrl/katalog.php';
+  static String get users => '$baseUrl/users.php';
+  static String get laporan => '$baseUrl/laporan/keuangan.php';
+  static String auth(String action) => '$baseUrl/auth/$action.php';
 }
