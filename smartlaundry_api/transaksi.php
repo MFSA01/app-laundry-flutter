@@ -318,6 +318,9 @@ if ($method === 'GET') {
     ';
 
     if ($id !== null) {
+        // Item, pembayaran, dan total dibaca dari snapshot transaksi yang sama.
+        $pdo->exec('SET TRANSACTION ISOLATION LEVEL REPEATABLE READ');
+        $pdo->beginTransaction();
         $sql .= ' WHERE t.id = ?';
         $stmt = $pdo->prepare($sql);
         $stmt->execute([$id]);
@@ -362,6 +365,7 @@ if ($method === 'GET') {
         );
         $stmt->execute([$id]);
         $hasil['riwayat_status'] = $stmt->fetchAll();
+        $pdo->commit();
 
         response(true, 'Detail transaksi berhasil diperoleh', $hasil);
     }

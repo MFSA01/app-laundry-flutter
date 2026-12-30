@@ -59,11 +59,27 @@ adb reverse tcp:18014 tcp:18014
 flutter test integration_test/app_test.dart -d <id-perangkat> --dart-define=API_BASE_URL=http://127.0.0.1:18014
 flutter build apk --release --dart-define=API_BASE_URL=http://127.0.0.1:18014
 adb install -r build/app/outputs/flutter-apk/app-release.apk
+# APK debug untuk demonstrasi, bila diperlukan
+flutter build apk --debug --dart-define=API_BASE_URL=http://127.0.0.1:18014
+adb install -r build/app/outputs/flutter-apk/app-debug.apk
 ```
 
 Widget test yang sudah ada menguji [StatusBadge](test/status_badge_test.dart), [penambahan item](test/modul10_test.dart), dan [login kosong](test/widget_test.dart). Skrip API membuat tiga transaksi di database pengujian. UAT pengguna mengikuti panduan di atas, termasuk memeriksa nominal dan tampilan nota.
 
 APK praktikum memakai signing debug yang sudah dikonfigurasi di proyek dan mengakses localhost perangkat melalui `adb reverse`. Untuk distribusi publik, gunakan backend HTTPS yang dapat diakses perangkat dan signing produksi.
+
+## Hasil pengujian otomatis
+
+- `flutter analyze --no-pub` selesai tanpa temuan.
+- Suite Flutter lulus 70 tes. Sepuluh tes kalkulator mencakup seluruh skenario Modul 14.
+- Integration test dengan Flutter Tester dan REST API nyata lulus untuk login Owner, pemilihan dashboard, serta logout. Penyimpanan token menggunakan adapter dalam memori pada pengujian ini.
+- Pengujian API dengan PHP dan MySQL terpisah lulus untuk DP, Lunas, Bayar Nanti, pelunasan, validasi transisi status, riwayat, serta pencabutan sesi.
+
+- APK debug terpasang pada emulator Android 7.0. Login Owner, riwayat, detail, perubahan status dan pratinjau cetak PDF berhasil diperiksa setelah instalasi.
+
+| Dashboard Owner | Detail nota | Pratinjau cetak |
+| --- | --- | --- |
+| <img src="docs/modul14/dashboard.png" width="240" alt="Dashboard Owner setelah login"> | <img src="docs/modul14/nota.png" width="240" alt="Detail nota transaksi pada emulator"> | <img src="docs/modul14/print.png" width="240" alt="Pratinjau cetak nota Android"> |
 
 ## Jawaban evaluasi
 
