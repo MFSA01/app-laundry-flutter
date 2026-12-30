@@ -6,6 +6,7 @@ import '../providers/transaction_provider.dart';
 import '../services/api_service.dart';
 import '../services/transaction_service.dart';
 import '../utils/currency_formatter.dart';
+import '../utils/payment_calculator.dart';
 import 'transaction_success_screen.dart';
 
 class PaymentScreen extends StatefulWidget {
@@ -42,7 +43,7 @@ class _PaymentScreenState extends State<PaymentScreen> {
 
   int _totalDari(int subtotal, int diskon) {
     if (diskon >= subtotal) return 0;
-    return subtotal - diskon;
+    return PaymentCalculator.total(subtotal, diskon);
   }
 
   int _nominalUntuk(int total) {
@@ -221,7 +222,7 @@ class _PaymentScreenState extends State<PaymentScreen> {
     final nominal = _nominalUntuk(total);
     final diterima = _parse(_diterimaController);
     final kembalian = nominal > 0 && diterima > nominal
-        ? diterima - nominal
+        ? PaymentCalculator.kembalian(diterima, nominal)
         : 0;
     final sisa = total - nominal < 0 ? 0 : total - nominal;
     final status = _statusPembayaran(total, nominal);

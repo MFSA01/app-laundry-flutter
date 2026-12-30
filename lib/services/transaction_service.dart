@@ -31,6 +31,14 @@ class TransactionService {
     return Map<String, dynamic>.from(data as Map);
   }
 
+  Future<void> updateStatus(String id, String status) async {
+    await _apiService.put(
+      ApiConfig.transaksi,
+      {'status_laundry': status},
+      queryParameters: {'id': id},
+    );
+  }
+
   Future<void> tambahPembayaran({
     required String transaksiId,
     required String metode,

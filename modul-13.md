@@ -11,6 +11,7 @@ Implementasi melanjutkan aplikasi Flutter, Provider, PHP PDO, dan MySQL Modul 12
 ```powershell
 $mysql = 'D:\laragon\bin\mysql\mysql-8.4.3-winx64\bin\mysql.exe'
 Get-Content smartlaundry_api/database/schema.sql | & $mysql -h 127.0.0.1 -u root
+$env:DB_PASS = Read-Host 'Sandi akun database aplikasi'
 php smartlaundry_api/scripts/seed_users.php
 php -S 127.0.0.1:8000 -t smartlaundry_api smartlaundry_api/router.php
 ```

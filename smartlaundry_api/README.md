@@ -9,8 +9,9 @@ Gunakan PHP 8.1+ dengan `pdo_mysql` dan `mbstring`. Jalankan MySQL terlebih dahu
 ```powershell
 Set-Location smartlaundry_api
 Get-Content database/schema.sql | mysql -h 127.0.0.1 -u root
-# Hanya untuk instalasi baru. Skrip ini juga mengatur ulang sandi akun DB aplikasi.
+# Hanya untuk instalasi baru. Simpan sandi acak yang ditampilkan MySQL.
 Get-Content database/create_user.sql | mysql -h 127.0.0.1 -u root
+$env:DB_PASS = Read-Host 'Sandi akun database aplikasi'
 php scripts/seed_users.php
 ```
 
@@ -27,7 +28,7 @@ host     : 127.0.0.1
 port     : 3306
 database : smart_laundry
 user     : smartlaundry_app
-password : admin
+password : diatur melalui DB_PASS
 ```
 
 ## 2. Menjalankan Server

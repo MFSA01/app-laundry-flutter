@@ -264,6 +264,37 @@ if ($method === 'POST') {
     }
 }
 
+if ($method === 'PUT') {
+    $id = $_GET['id'] ?? '';
+    $status = getBody()['status_laundry'] ?? null;
+    if (!is_string($id) || !ctype_digit($id) || !is_string($status)) {
+        throw new ApiException(422, 'ID atau status laundry tidak valid');
+    }
+    $next = [
+        'Diterima' => ['Dicuci'],
+        'Dicuci' => ['Disetrika', 'Siap Diambil'],
+        'Disetrika' => ['Siap Diambil'],
+        'Siap Diambil' => ['Selesai'],
+        'Selesai' => [],
+    ];
+    $pdo->beginTransaction();
+    $stmt = $pdo->prepare('SELECT status_laundry FROM transaksi WHERE id = ? FOR UPDATE');
+    $stmt->execute([$id]);
+    $current = $stmt->fetchColumn();
+    if ($current === false) {
+        throw new ApiException(404, 'Transaksi tidak ditemukan');
+    }
+    if (!in_array($status, $next[$current], true)) {
+        throw new ApiException(409, 'Perubahan status laundry tidak diizinkan');
+    }
+    $pdo->prepare('UPDATE transaksi SET status_laundry = ? WHERE id = ?')
+        ->execute([$status, $id]);
+    $pdo->prepare('INSERT INTO riwayat_status (transaksi_id, user_id, status_awal, status_baru) VALUES (?, ?, ?, ?)')
+        ->execute([$id, $user['id'], $current, $status]);
+    $pdo->commit();
+    response(true, 'Status laundry diperbarui');
+}
+
 if ($method === 'GET') {
     $id = $_GET['id'] ?? null;
     if ($id !== null && (!is_string($id) || $id === '')) {
@@ -324,10 +355,18 @@ if ($method === 'GET') {
         $stmt->execute([$id]);
         $hasil['pembayaran'] = $stmt->fetchAll();
 
+        $stmt = $pdo->prepare(
+            'SELECT r.status_awal, r.status_baru, r.created_at, u.nama
+             FROM riwayat_status r JOIN users u ON u.id = r.user_id
+             WHERE r.transaksi_id = ? ORDER BY r.id DESC'
+        );
+        $stmt->execute([$id]);
+        $hasil['riwayat_status'] = $stmt->fetchAll();
+
         response(true, 'Detail transaksi berhasil diperoleh', $hasil);
     }
 
     response(true, 'Riwayat transaksi berhasil diperoleh', $data);
 }
 
-methodNotAllowed(['GET', 'POST']);
+methodNotAllowed(['GET', 'POST', 'PUT']);

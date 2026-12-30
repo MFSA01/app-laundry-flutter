@@ -120,6 +120,17 @@ CREATE TABLE IF NOT EXISTS transaksi_pembuat (
   FOREIGN KEY (user_id) REFERENCES users(id)
 ) ENGINE=InnoDB;
 
+CREATE TABLE IF NOT EXISTS riwayat_status (
+  id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  transaksi_id BIGINT UNSIGNED NOT NULL,
+  user_id INT UNSIGNED NOT NULL,
+  status_awal VARCHAR(20) NOT NULL,
+  status_baru VARCHAR(20) NOT NULL,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  FOREIGN KEY (transaksi_id) REFERENCES transaksi(id) ON DELETE CASCADE,
+  FOREIGN KEY (user_id) REFERENCES users(id)
+) ENGINE=InnoDB;
+
 -- Master data awal Modul 12 (tanpa transaksi contoh).
 INSERT IGNORE INTO pelanggan (id, nama, nomor_whatsapp, alamat) VALUES
   ('P001', 'Nadia Putri', '081200001234', 'Jl. Melati No. 10'),

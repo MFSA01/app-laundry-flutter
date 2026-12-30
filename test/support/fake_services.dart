@@ -152,6 +152,11 @@ class FakeLaundryService implements LaundryService {
 }
 
 class FakeTransactionService implements TransactionService {
+  @override
+  Future<void> updateStatus(String id, String status) async {
+    throw UnimplementedError();
+  }
+
   FakeTransactionService(
     List<Transaksi> data, {
     this.error,
