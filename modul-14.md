@@ -75,6 +75,7 @@ APK praktikum memakai signing debug yang sudah dikonfigurasi di proyek dan menga
 - Integration test dengan Flutter Tester dan REST API nyata lulus untuk login Owner, pemilihan dashboard, serta logout. Penyimpanan token menggunakan adapter dalam memori pada pengujian ini.
 - Pengujian API dengan PHP dan MySQL terpisah lulus untuk DP, Lunas, Bayar Nanti, pelunasan, validasi transisi status, riwayat, serta pencabutan sesi.
 
+- APK release universal sekitar 55 MB berhasil dibangun, diverifikasi tanda tangannya, dan dipasang di emulator Android 7.0. Sesi Owner tersimpan berhasil divalidasi lagi saat APK release dibuka.
 - APK debug terpasang pada emulator Android 7.0. Login Owner, riwayat, detail, perubahan status dan pratinjau cetak PDF berhasil diperiksa setelah instalasi.
 
 | Dashboard Owner | Detail nota | Pratinjau cetak |
