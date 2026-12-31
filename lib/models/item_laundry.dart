@@ -1,3 +1,4 @@
+import '../utils/payment_calculator.dart';
 import 'layanan.dart';
 
 class ItemLaundry {
@@ -18,6 +19,6 @@ class ItemLaundry {
   });
 
   int get subtotal {
-    return (jumlah * harga).round();
+    return PaymentCalculator.subtotalItem(jumlah, harga);
   }
 }

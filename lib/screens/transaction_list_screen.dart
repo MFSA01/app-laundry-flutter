@@ -7,6 +7,7 @@ import '../services/transaction_service.dart';
 import '../widgets/api_error_widget.dart';
 import '../widgets/transaction_card.dart';
 import 'pelunasan_screen.dart';
+import 'transaction_detail_screen.dart';
 
 class TransactionListScreen extends StatefulWidget {
   final TransactionService? service;
@@ -143,6 +144,18 @@ class _TransactionListScreenState extends State<TransactionListScreen> {
                   statusPembayaran: transaksi.statusPembayaran,
                   dibayar: transaksi.dibayar,
                   sisa: transaksi.sisa,
+                  onTap: () async {
+                    final changed = await Navigator.push<bool>(
+                      context,
+                      MaterialPageRoute(
+                        builder: (_) => TransactionDetailScreen(
+                          id: transaksi.id,
+                          service: _service,
+                        ),
+                      ),
+                    );
+                    if (mounted && changed == true) await refreshData();
+                  },
                   onBayar: transaksi.sisa > 0
                       ? () => _bukaPelunasan(transaksi)
                       : null,

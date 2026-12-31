@@ -7,7 +7,7 @@ $port = getenv('DB_PORT') ?: '3306';
 $database = getenv('DB_NAME') ?: 'smart_laundry';
 $username = getenv('DB_USER') ?: 'smartlaundry_app';
 $password = getenv('DB_PASS');
-$password = $password === false ? 'admin' : $password;
+$password = $password === false ? '' : $password;
 
 $dsn = sprintf(
     'mysql:host=%s;port=%s;dbname=%s;charset=utf8mb4',

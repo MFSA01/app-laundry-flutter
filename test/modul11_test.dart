@@ -145,6 +145,11 @@ class _FlakyCustomerService implements CustomerService {
 }
 
 class _FlakyTransactionService implements TransactionService {
+  @override
+  Future<void> updateStatus(String id, String status) async {
+    throw UnimplementedError();
+  }
+
   _FlakyTransactionService(this.data);
 
   final List<Transaksi> data;

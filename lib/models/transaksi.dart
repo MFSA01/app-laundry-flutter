@@ -1,3 +1,5 @@
+import '../utils/payment_calculator.dart';
+
 class Transaksi {
   final String id;
   final String invoice;
@@ -42,7 +44,9 @@ class Transaksi {
       dibayar: dibayar,
       sisa: _angka(json['sisa'], fallback: total - dibayar),
       statusLaundry: json['status_laundry'] as String? ?? 'Diterima',
-      statusPembayaran: json['status_pembayaran'] as String? ?? 'Belum Bayar',
+      statusPembayaran:
+          json['status_pembayaran'] as String? ??
+          PaymentCalculator.statusPembayaran(total, dibayar),
     );
   }
 
